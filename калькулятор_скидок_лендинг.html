@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор скидок для продажи остатков</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1a1a2e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="number"], input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="number"]:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .unit {
+            color: #888;
+            font-weight: 500;
+            min-width: 50px;
+        }
+
+        .slider-container {
+            margin-top: 8px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .hint {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .results-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+        }
+
+        .results-card .card-title {
+            color: white;
+        }
+
+        .results-card .card-title::before {
+            background: linear-gradient(135deg, #00d4ff 0%, #7b2cbf 100%);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .result-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .result-value.highlight {
+            color: #00d4ff;
+            font-size: 1.3rem;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .comparison-table th {
+            font-weight: 600;
+            color: #00d4ff;
+            font-size: 0.9rem;
+        }
+
+        .comparison-table td {
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+        }
+
+        .badge-warning {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .badge-danger {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .offer-text {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .offer-text h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .offer-text p {
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .copy-btn:active {
+            transform: translateY(0);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #00ff88;
+            color: #1a1a2e;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 4px solid #f39c12;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #856404;
+        }
+
+        .info-box strong {
+            color: #d35400;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Калькулятор скидок</h1>
+            <p>Для продажи остатков ламината, плитки и напольных покрытий</p>
+        </header>
+
+        <div class="grid">
+            <!-- ИСХОДНЫЕ ДАННЫЕ -->
+            <div class="card">
+                <div class="card-title">📊 Исходные данные</div>
+
+                <div class="input-group">
+                    <label>Чистая площадь клиента</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="cleanArea" value="30" min="1" step="0.1">
+                        <span class="unit">м²</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Запас на укладку</label>
+                    <div class="slider-container">
+                        <input type="range" id="reservePercent" min="0" max="20" value="5" step="1">
+                        <div class="slider-labels">
+                            <span>0%</span>
+                            <span id="reserveValue">5%</span>
+                            <span>20%</span>
+                        </div>
+                    </div>
+                    <div class="hint">Рекомендуется: палуба 5-7%, диагональ 10%, ёлка 12-15%</div>
+                </div>
+
+                <div class="input-group">
+                    <label>Цена покрытия</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="floorPrice" value="700" min="1" step="10">
+                        <span class="unit">руб/м²</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>м² в пачке/упаковке</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="floorPackSize" value="1.995" min="0.1" step="0.001">
+                        <span class="unit">м²</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Цена подложки/клея</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="underlayPrice" value="200" min="0" step="10">
+                        <span class="unit">руб/м²</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>м² в упаковке подложки</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="underlayPackSize" value="12" min="1" step="1">
+                        <span class="unit">м²</span>
+                    </div>
+                    <div class="hint">Обычно 12 м² (4 упаковки = 48 м² кратность)</div>
+                </div>
+            </div>
+
+            <!-- ОСТАТОК И ЛИМИТЫ -->
+            <div class="card">
+                <div class="card-title">📦 Остаток и лимиты</div>
+
+                <div class="input-group">
+                    <label>Пачки в остатке</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="stockPacks" value="20" min="1" step="1">
+                        <span class="unit">шт</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Минимальный остаток для продажи</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="minStock" value="10" min="0" step="1">
+                        <span class="unit">м²</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Лимит скидки на покрытие</label>
+                    <div class="slider-container">
+                        <input type="range" id="floorDiscountLimit" min="0" max="15" value="5" step="0.5">
+                        <div class="slider-labels">
+                            <span>0%</span>
+                            <span id="floorDiscountValue">5%</span>
+                            <span>15%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Лимит скидки на подложку</label>
+                    <div class="slider-container">
+                        <input type="range" id="underlayDiscountLimit" min="0" max="50" value="35" step="1">
+                        <div class="slider-labels">
+                            <span>0%</span>
+                            <span id="underlayDiscountValue">35%</span>
+                            <span>50%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Допустимая переплата клиента</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="overpayment" value="0" min="0" step="100">
+                        <span class="unit">руб</span>
+                    </div>
+                    <div class="hint">0 = равные суммы, иначе клиент платит больше на эту сумму</div>
+                </div>
+            </div>
+
+            <!-- РЕЗУЛЬТАТЫ РАСЧЕТА -->
+            <div class="card results-card full-width">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('basic')">📋 Базовый расчет</button>
+                    <button class="tab" onclick="switchTab('zero')">🎯 Продажа в ноль</button>
+                    <button class="tab" onclick="switchTab('overpay')">💵 С переплатой</button>
+                </div>
+
+                <div id="tab-basic" class="tab-content active">
+                    <div class="result-row">
+                        <span class="result-label">Площадь с запасом:</span>
+                        <span class="result-value" id="areaWithReserve">31.50 м²</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Пачек покрытия (округлено):</span>
+                        <span class="result-value" id="floorPacksNeeded">16 шт</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Упаковок подложки:</span>
+                        <span class="result-value" id="underlayPacksNeeded">3 шт</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Стоимость покрытия:</span>
+                        <span class="result-value" id="floorCostBase">22 344 ₽</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Стоимость подложки:</span>
+                        <span class="result-value" id="underlayCostBase">7 200 ₽</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">ИТОГО базовый вариант:</span>
+                        <span class="result-value highlight" id="totalBase">29 544 ₽</span>
+                    </div>
+                </div>
+
+                <div id="tab-zero" class="tab-content">
+                    <div class="result-row">
+                        <span class="result-label">Остаток в пачках:</span>
+                        <span class="result-value" id="stockPacksResult">20 шт (39.90 м²)</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Бонус клиенту:</span>
+                        <span class="result-value" id="bonusArea">7.98 м²</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Скидка на покрытие:</span>
+                        <span class="result-value" id="floorDiscountZero">10.98%</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Скидка на подложку:</span>
+                        <span class="result-value" id="underlayDiscountZero">35%</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Проверка лимитов:</span>
+                        <span class="result-value" id="limitCheckZero"><span class="badge badge-success">В пределах нормы</span></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">ИТОГО с остатком:</span>
+                        <span class="result-value highlight" id="totalZero">29 544 ₽</span>
+                    </div>
+                </div>
+
+                <div id="tab-overpay" class="tab-content">
+                    <div class="result-row">
+                        <span class="result-label">Целевая сумма (с переплатой):</span>
+                        <span class="result-value" id="targetSum">31 544 ₽</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Скидка на покрытие:</span>
+                        <span class="result-value" id="floorDiscountOver">3.82%</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Скидка на подложку:</span>
+                        <span class="result-value" id="underlayDiscountOver">35%</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Фактическая переплата:</span>
+                        <span class="result-value" id="actualOverpay">2 000 ₽</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Проверка лимитов:</span>
+                        <span class="result-value" id="limitCheckOver"><span class="badge badge-success">В пределах нормы</span></span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">ИТОГО с остатком:</span>
+                        <span class="result-value highlight" id="totalOver">31 544 ₽</span>
+                    </div>
+                </div>
+
+                <div class="offer-text">
+                    <h3>📝 Готовое предложение для клиента</h3>
+                    <p id="offerText">
+                        "У нас есть возможность сделать вам комплексное предложение. Вместо 16 пачек мы готовы отдать весь остаток 20 пачек (39.9 м²) по цене базового объема. Вы получаете скидку 11% на ламинат и 35% на подложку. Переплата — 0 руб, а запас 8 м² достается бесплатно как страховка на ремонт."
+                    </p>
+                    <button class="copy-btn" onclick="copyOffer()">📋 Копировать текст</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">✅ Текст скопирован!</div>
+
+    <script>
+        // Форматтер для валюты
+        const currencyFormatter = new Intl.NumberFormat('ru-RU', {
+            style: 'currency',
+            currency: 'RUB',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        });
+
+        const numberFormatter = new Intl.NumberFormat('ru-RU', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        // Получение элементов
+        const inputs = {
+            cleanArea: document.getElementById('cleanArea'),
+            reservePercent: document.getElementById('reservePercent'),
+            floorPrice: document.getElementById('floorPrice'),
+            floorPackSize: document.getElementById('floorPackSize'),
+            underlayPrice: document.getElementById('underlayPrice'),
+            underlayPackSize: document.getElementById('underlayPackSize'),
+            stockPacks: document.getElementById('stockPacks'),
+            minStock: document.getElementById('minStock'),
+            floorDiscountLimit: document.getElementById('floorDiscountLimit'),
+            underlayDiscountLimit: document.getElementById('underlayDiscountLimit'),
+            overpayment: document.getElementById('overpayment')
+        };
+
+        // Обновление значений ползунков
+        inputs.reservePercent.addEventListener('input', (e) => {
+            document.getElementById('reserveValue').textContent = e.target.value + '%';
+        });
+
+        inputs.floorDiscountLimit.addEventListener('input', (e) => {
+            document.getElementById('floorDiscountValue').textContent = e.target.value + '%';
+        });
+
+        inputs.underlayDiscountLimit.addEventListener('input', (e) => {
+            document.getElementById('underlayDiscountValue').textContent = e.target.value + '%';
+        });
+
+        // Основная функция расчета
+        function calculate() {
+            // Получение значений
+            const cleanArea = parseFloat(inputs.cleanArea.value) || 0;
+            const reservePercent = parseFloat(inputs.reservePercent.value) || 0;
+            const floorPrice = parseFloat(inputs.floorPrice.value) || 0;
+            const floorPackSize = parseFloat(inputs.floorPackSize.value) || 1;
+            const underlayPrice = parseFloat(inputs.underlayPrice.value) || 0;
+            const underlayPackSize = parseFloat(inputs.underlayPackSize.value) || 1;
+            const stockPacks = parseInt(inputs.stockPacks.value) || 0;
+            const floorDiscountLimit = parseFloat(inputs.floorDiscountLimit.value) || 0;
+            const underlayDiscountLimit = parseFloat(inputs.underlayDiscountLimit.value) || 0;
+            const overpayment = parseFloat(inputs.overpayment.value) || 0;
+
+            // Расчеты
+            const areaWithReserve = cleanArea * (1 + reservePercent / 100);
+            const floorPacksNeeded = Math.ceil(areaWithReserve / floorPackSize);
+            const floorAreaActual = floorPacksNeeded * floorPackSize;
+
+            const underlayPacksNeeded = Math.ceil(areaWithReserve / underlayPackSize);
+            const underlayAreaActual = underlayPacksNeeded * underlayPackSize;
+
+            const floorPackPrice = floorPrice * floorPackSize;
+            const underlayPackPrice = underlayPrice * underlayPackSize;
+
+            const floorCostBase = floorPacksNeeded * floorPackPrice;
+            const underlayCostBase = underlayPacksNeeded * underlayPackPrice;
+            const totalBase = floorCostBase + underlayCostBase;
+
+            // Остаток
+            const stockArea = stockPacks * floorPackSize;
+            const bonusArea = stockArea - floorAreaActual;
+            const bonusPacks = stockPacks - floorPacksNeeded;
+
+            // Вариант 1: Продажа в ноль (равные суммы)
+            const targetSumZero = totalBase;
+            const underlayDiscountZero = Math.min(underlayDiscountLimit, 35); // Макс 35% или лимит
+            const underlayCostZero = underlayCostBase * (1 - underlayDiscountZero / 100);
+            const availableForFloorZero = targetSumZero - underlayCostZero;
+            const floorCostStockZero = stockPacks * floorPackPrice;
+            let floorDiscountZero = 0;
+            if (floorCostStockZero > 0) {
+                floorDiscountZero = (1 - availableForFloorZero / floorCostStockZero) * 100;
+            }
+            const totalZero = availableForFloorZero + underlayCostZero;
+
+            // Проверка лимитов для варианта 1
+            let limitCheckZero = '<span class="badge badge-success">В пределах нормы</span>';
+            if (floorDiscountZero > floorDiscountLimit) {
+                limitCheckZero = '<span class="badge badge-danger">Превышен лимит на покрытие!</span>';
+            } else if (floorDiscountZero < 0) {
+                limitCheckZero = '<span class="badge badge-warning">Скидка отрицательная — увеличьте переплату</span>';
+            }
+
+            // Вариант 2: С переплатой
+            const targetSumOver = totalBase + overpayment;
+            const underlayDiscountOver = Math.min(underlayDiscountLimit, 35);
+            const underlayCostOver = underlayCostBase * (1 - underlayDiscountOver / 100);
+            const availableForFloorOver = targetSumOver - underlayCostOver;
+            let floorDiscountOver = 0;
+            if (floorCostStockZero > 0) {
+                floorDiscountOver = (1 - availableForFloorOver / floorCostStockZero) * 100;
+            }
+            const totalOver = availableForFloorOver + underlayCostOver;
+            const actualOverpay = totalOver - totalBase;
+
+            // Проверка лимитов для варианта 2
+            let limitCheckOver = '<span class="badge badge-success">В пределах нормы</span>';
+            if (floorDiscountOver > floorDiscountLimit) {
+                limitCheckOver = '<span class="badge badge-danger">Превышен лимит на покрытие!</span>';
+            } else if (floorDiscountOver < 0) {
+                limitCheckOver = '<span class="badge badge-warning">Скидка отрицательная — увеличьте переплату</span>';
+            }
+
+            // Обновление UI
+            document.getElementById('areaWithReserve').textContent = numberFormatter.format(areaWithReserve) + ' м²';
+            document.getElementById('floorPacksNeeded').textContent = floorPacksNeeded + ' шт';
+            document.getElementById('underlayPacksNeeded').textContent = underlayPacksNeeded + ' шт';
+            document.getElementById('floorCostBase').textContent = currencyFormatter.format(floorCostBase);
+            document.getElementById('underlayCostBase').textContent = currencyFormatter.format(underlayCostBase);
+            document.getElementById('totalBase').textContent = currencyFormatter.format(totalBase);
+
+            document.getElementById('stockPacksResult').textContent = `${stockPacks} шт (${numberFormatter.format(stockArea)} м²)`;
+            document.getElementById('bonusArea').textContent = numberFormatter.format(bonusArea) + ' м²';
+            document.getElementById('floorDiscountZero').textContent = floorDiscountZero.toFixed(2) + '%';
+            document.getElementById('underlayDiscountZero').textContent = underlayDiscountZero + '%';
+            document.getElementById('limitCheckZero').innerHTML = limitCheckZero;
+            document.getElementById('totalZero').textContent = currencyFormatter.format(totalZero);
+
+            document.getElementById('targetSum').textContent = currencyFormatter.format(targetSumOver);
+            document.getElementById('floorDiscountOver').textContent = floorDiscountOver.toFixed(2) + '%';
+            document.getElementById('underlayDiscountOver').textContent = underlayDiscountOver + '%';
+            document.getElementById('actualOverpay').textContent = currencyFormatter.format(actualOverpay);
+            document.getElementById('limitCheckOver').innerHTML = limitCheckOver;
+            document.getElementById('totalOver').textContent = currencyFormatter.format(totalOver);
+
+            // Генерация текста предложения
+            generateOfferText(floorPacksNeeded, stockPacks, stockArea, floorAreaActual, floorDiscountZero, underlayDiscountZero, totalZero, totalBase, bonusArea);
+        }
+
+        function generateOfferText(basePacks, stockPacks, stockArea, baseArea, floorDiscount, underlayDiscount, total, baseTotal, bonusArea) {
+            const diff = total - baseTotal;
+            let text = '';
+
+            if (Math.abs(diff) < 1) {
+                // Равные суммы
+                text = `У нас есть выгодное предложение для вас. Вместо ${basePacks} пачек мы готовы отдать весь остаток — ${stockPacks} пачек (${numberFormatter.format(stockArea)} м²). `;
+                text += `Вы получаете скидку ${floorDiscount.toFixed(1)}% на покрытие и ${underlayDiscount.toFixed(0)}% на подложку. `;
+                text += `Итоговая сумма останется прежней — ${currencyFormatter.format(total)}, а запас ${numberFormatter.format(bonusArea)} м² `;
+                text += `станет вашей страховкой на случай локального ремонта. Этот тон уже не будет доступен через полгода.`;
+            } else if (diff > 0) {
+                // С переплатой
+                text = `Мы можем предложить вам весь остаток ${stockPacks} пачек (${numberFormatter.format(stockArea)} м²) `;
+                text += `со скидкой ${floorDiscount.toFixed(1)}% на покрытие и ${underlayDiscount.toFixed(0)}% на подложку. `;
+                text += `Переплата составит всего ${currencyFormatter.format(diff)}, но вы получаете `;
+                text += `запас ${numberFormatter.format(bonusArea)} м² на ремонт и гарантированное наличие редкого тона.`;
+            } else {
+                // Экономия (редкий случай)
+                text = `Специальное предложение: берете весь остаток ${stockPacks} пачек со скидкой ${floorDiscount.toFixed(1)}%. `;
+                text += `Экономия ${currencyFormatter.format(Math.abs(diff))} + запас ${numberFormatter.format(bonusArea)} м² бесплатно!`;
+            }
+
+            document.getElementById('offerText').textContent = text;
+        }
+
+        function switchTab(tabName) {
+            // Убираем активность со всех табов
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Активируем нужный
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function copyOffer() {
+            const text = document.getElementById('offerText').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            });
+        }
+
+        // Слушатели событий
+        Object.values(inputs).forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+
+        // Первичный расчет
+        calculate();
+    </script>
+</body>
+</html>
